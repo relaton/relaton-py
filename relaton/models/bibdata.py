@@ -34,7 +34,51 @@ __all__ = (
     'Contributor',
     'Series',
     'BiblioNote',
+    'Place',
+    'PlaceRegion',
 )
+
+
+@dataclass
+class PlaceRegion:
+    """A region (or country) a place is in.
+
+    ``content`` is the region's name; ``iso`` its ISO 3166 code, when known;
+    ``recommended`` says whether the region should be included in rendering
+    the place, for disambiguation.
+    """
+
+    content: Optional[str] = None
+    """Name of the region or country."""
+
+    iso: Optional[str] = None
+    """ISO 3166 code of the region or country."""
+
+    recommended: Optional[bool] = None
+    """Whether the region should be included in rendering the place."""
+
+    name: Optional[str] = None
+    """Legacy (relaton v1 YAML) spelling of ``content``."""
+
+
+@dataclass
+class Place:
+    """Place associated with the production of a bibliographic item.
+
+    Either a city, with the regions and countries it is in, or an
+    unbroken place name (``formatted_place``); ``uri`` identifies the
+    place in a geographical registry.
+    """
+
+    city: Optional[str] = None
+
+    region: Optional[List[PlaceRegion]] = None
+
+    country: Optional[List[PlaceRegion]] = None
+
+    formatted_place: Optional[str] = None
+
+    uri: Optional[str] = None
 
 
 @dataclass
@@ -92,7 +136,7 @@ class Series(BaseModel):
         GenericStringValue,
         List[GenericStringValue]]] = None
     abbrev: Optional[str] = None
-    place: Optional[str] = None
+    place: Optional[Union[Place, str]] = None
     number: Optional[str] = None
     organization: Optional[str] = None
     run: Optional[str] = None
@@ -203,7 +247,7 @@ class BibliographicItem(BaseModel, extra=Extra.allow):
 
     contributor: Optional[List[Contributor]] = None
 
-    place: Optional[Union[List[str], str]] = None
+    place: Optional[Union[List[Union[Place, str]], Place, str]] = None
 
     series: Optional[List[Series]] = None
 
