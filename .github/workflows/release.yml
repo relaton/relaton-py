@@ -1,19 +1,29 @@
 name: release
 
+# Trusted publishing (OIDC): the PyPI project `relaton-py` carries a
+# GitHub Actions publisher — owner `relaton`, repository `relaton-py`,
+# workflow `release.yml`, environment `pypi`. No API token.
+
 on:
   workflow_dispatch:
   push:
     tags:
       - 'v*.*.*'
 
+permissions:
+  contents: read
+
 jobs:
   release:
 
     runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
 
     steps:
 
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v4
         with:
@@ -25,8 +35,6 @@ jobs:
 
       - run: make dist
 
-      - uses: pypa/gh-action-pypi-publish@release/v1.4
+      - uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          user: __token__
-          password: ${{ secrets.RIBOSE_PYPI_API_TOKEN }}
           verbose: true
